@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Vouchers EderTech PRO</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+body { font-family: Arial, sans-serif; }
+
+.controls { margin-bottom: 20px; }
+
+input { padding: 6px; margin: 5px; font-size: 14px; }
+button { padding: 10px; margin: 5px; cursor: pointer; }
+
+.page {
+    width: 21cm;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+/* 🔥 CLAVE: ahora se adapta */
+.voucher {
+    width: 12cm;
+    min-height: 9cm;
+    border: 2px solid black;
+    box-sizing: border-box;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    border-bottom: 2px solid black;
+    padding-bottom: 6px;
+    font-weight: 900;
+}
+
+.section-title {
+    font-weight: bold;
+    margin-top: 10px;
+    font-size: 18px;
+}
+
+/* separación SOLO para destino */
+.destino {
+    margin-top: 30px;
+}
+
+.name {
+    font-size: 32px;
+    font-weight: bold;
+    margin: 8px 0;
+}
+
+.phone {
+    font-size: 22px;
+    font-weight: 900;
+}
+
+.text {
+    font-size: 20px;
+    font-weight: 900;
+}
+</style>
+</head>
+
+<body>
+
+<div class="controls">
+    <input id="nombre" placeholder="Nombre">
+    <input id="telefono" placeholder="Teléfono">
+    <input id="destino" placeholder="Destino">
+    <input id="dni" placeholder="DNI">
+
+    <button onclick="agregar()">Agregar</button>
+    <button onclick="activarEditar()">Editar</button>
+    <button onclick="descargarImagenes()">Descargar Imágenes</button>
+</div>
+
+<div id="contenedor"></div>
+
+<script>
+let lista = [];
+let editIndex = null;
+let modoEditar = false;
+
+function agregar() {
+    const nombre = document.getElementById("nombre").value.trim();
+    const telefono = document.getElementById("telefono").value.trim();
+    const destino = document.getElementById("destino").value.trim();
+    const dni = document.getElementById("dni").value.trim();
+
+    if (!nombre) {
+        alert("Ingresa el nombre");
+        return;
+    }
+
+    const data = { nombre, telefono, destino, dni };
+
+    if (editIndex !== null) {
+        lista[editIndex] = data;
+        editIndex = null;
+        modoEditar = false;
+    } else {
+        lista.push(data);
+    }
+
+    limpiar();
+    render();
+}
+
+function activarEditar() {
+    modoEditar = true;
+    alert("Haz clic en el voucher que quieres editar");
+}
+
+function seleccionarEditar(i) {
+    if (!modoEditar) return;
+
+    const v = lista[i];
+
+    document.getElementById("nombre").value = v.nombre;
+    document.getElementById("telefono").value = v.telefono;
+    document.getElementById("destino").value = v.destino;
+    document.getElementById("dni").value = v.dni;
+
+    editIndex = i;
+}
+
+function limpiar() {
+    document.getElementById("nombre").value = "";
+    document.getElementById("telefono").value = "";
+    document.getElementById("destino").value = "";
+    document.getElementById("dni").value = "";
+}
+
+function render() {
+    const cont = document.getElementById("contenedor");
+    cont.innerHTML = "";
+
+    const page = document.createElement("div");
+    page.className = "page";
+    cont.appendChild(page);
+
+    lista.forEach((v, i) => {
+        const div = document.createElement("div");
+        div.className = "voucher";
+
+        div.innerHTML = `
+            <div class="header">
+                <span>REMITENTE</span>
+                <span>EderTech</span>
+            </div>
+
+            <div class="section-title">PARA:</div>
+            <div class="name">${v.nombre}</div>
+            <div class="phone">${v.telefono}</div>
+
+            <div class="section-title destino">DESTINO:</div>
+            <div class="text">${v.destino}</div>
+            <div class="text">DNI: ${v.dni}</div>
+        `;
+
+        div.onclick = () => seleccionarEditar(i);
+
+        page.appendChild(div);
+    });
+}
+
+function descargarImagenes() {
+    const vouchers = document.querySelectorAll(".voucher");
+
+    vouchers.forEach((voucher, i) => {
+        html2canvas(voucher).then(canvas => {
+            const link = document.createElement("a");
+            link.download = `voucher_${i + 1}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+    });
+}
+</script>
+
+</body>
+</html>
